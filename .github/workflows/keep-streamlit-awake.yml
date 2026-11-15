@@ -2,9 +2,11 @@ name: Keep Streamlit apps awake
 
 on:
   schedule:
-    # Streamlit Community Cloud sleeps apps after ~12h of inactivity;
-    # visiting every 6 hours keeps a comfortable margin.
-    - cron: "23 */6 * * *"
+    # Streamlit Community Cloud sleeps apps after ~12h of inactivity, and
+    # GitHub drops scheduled runs under load. At every 6 hours only two or
+    # three runs a day landed and the apps kept falling asleep, so ask
+    # every 2 hours to leave room for several dropped runs in a row.
+    - cron: "23 */2 * * *"
   workflow_dispatch:
 
 jobs:
@@ -12,8 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install Playwright
